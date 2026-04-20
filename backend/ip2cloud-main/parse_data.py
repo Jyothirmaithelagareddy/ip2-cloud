@@ -51,7 +51,7 @@ if __name__ == "__main__":
     file_paths = [os.path.join(data_folder, file_name) for file_name in os.listdir(data_folder) if file_name.endswith(".txt")]
 
     # Define the output directory and file
-    output_directory = os.path.expanduser("~/.config/.cloud-ranges")
+    output_directory = os.path.join(os.path.dirname(__file__), "config")
     os.makedirs(output_directory, exist_ok=True)
     output_file = os.path.join(output_directory, "cloud_data.json")
 

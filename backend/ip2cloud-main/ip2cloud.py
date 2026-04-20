@@ -20,6 +20,7 @@ CLOUD_JSON = os.path.join(CONFIG_DIR, "cloud_data.json")
 AWS_URL = "https://ip-ranges.amazonaws.com/ip-ranges.json"
 GCP_URL = "https://www.gstatic.com/ipranges/cloud.json"
 AZURE_URL = "https://www.microsoft.com/en-us/download/confirmation.aspx?id=56519"  # official Azure Service Tags URL
+ORACLE_URL = "https://docs.oracle.com/en-us/iaas/tools/public_ip_ranges.json"
 
 # =========================
 # FETCH CLOUD DATA
@@ -59,11 +60,24 @@ def fetch_azure():
         print("Failed to fetch Azure ranges:", e)
         return []
 
+def fetch_oracle():
+    try:
+        resp = requests.get(ORACLE_URL).json()
+        oracle_ranges = []
+        for region in resp.get("regions", []):
+            for cidr in region.get("cidrs", []):
+                oracle_ranges.append({"cidr": cidr.get("cidr"), "region": region.get("region", "")})
+        return oracle_ranges
+    except Exception as e:
+        print("Failed to fetch Oracle ranges:", e)
+        return []
+
 def update_cloud_data():
     cloud_data = {
         "aws": fetch_aws(),
         "google": fetch_gcp(),
-        "azure": fetch_azure()
+        "azure": fetch_azure(),
+        "oracle": fetch_oracle()
     }
     with open(CLOUD_JSON, "w") as f:
         json.dump(cloud_data, f, indent=4)
